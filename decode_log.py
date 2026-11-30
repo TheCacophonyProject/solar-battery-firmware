@@ -119,6 +119,7 @@ CODES = {
     0x1B: ("HDC2080 found",                    None,    []),
     0x1C: ("HDC2080 not found",                None,    []),
     0x1D: ("Temp/humidity sensor read failed at startup", None, []),
+    0x1E: ("Fuses not programmed",             "<BB",   ["wdtcfg", "bodcfg"]),
 
     # Protection ── 0x20–0x2F
     0x20: ("UV cell recovered",                None,    []),

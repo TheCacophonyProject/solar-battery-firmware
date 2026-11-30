@@ -140,7 +140,6 @@ class BQ76920 {
     void shipMode();
     bool uvCellRecovered();
     void debugLogging();
-    bool properCellPopulation();
     bool readCellMilliVoltages(uint16_t out[3]); // out: [cell1, cell2, cell3] in mV
     bool readStatusRegs(uint8_t out[4]);         // out: SYS_STAT, CELLBAL1, SYS_CTRL1, SYS_CTRL2
     void triggerCC();                            // trigger a one-shot CC measurement

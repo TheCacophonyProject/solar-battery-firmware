@@ -39,6 +39,7 @@
 #define LOG_MAIN_HDC2080_FOUND      0x1B  // HDC2080 found
 #define LOG_MAIN_HDC2080_NOT_FOUND  0x1C  // HDC2080 not found
 #define LOG_MAIN_TEMP_HUM_FAIL      0x1D  // Temp/humidity sensor (AHT20 or HDC2080) read failed at startup
+#define LOG_MAIN_FUSES_NOT_SET      0x1E  // WDTCFG/BODCFG fuses not programmed; payload: u8 wdtcfg, u8 bodcfg
 
 // ── Protection (0x20–0x2F) ───────────────────────────────────────────────────
 #define LOG_PROT_UV_RECOVERED   0x20  // Cell UV recovered

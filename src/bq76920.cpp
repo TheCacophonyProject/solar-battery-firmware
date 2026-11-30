@@ -172,8 +172,12 @@ void BQ76920::getADCGainAndOffset() {
 }
 
 BQ76920_OV_UV_STATE BQ76920::getOVUVState() {
-    uint8_t sysStat;
-    readReg(BQ76920_REG00_SYS_STAT, &sysStat);
+    // If the BQ76920 can't be read (e.g. it has no power because the pack is flat) report healthy rather than acting
+    // on whatever was left in sysStat. Cell protection is then down to the BQ25798 and the per-cell protection.
+    uint8_t sysStat = 0;
+    if (!readReg(BQ76920_REG00_SYS_STAT, &sysStat)) {
+        return BQ76920_OV_UV_STATE::HEALTHY;
+    }
 
     bool hwUV = sysStat & BQ76920_SYS_STAT_UV;
     bool hwOV = sysStat & BQ76920_SYS_STAT_OV;
@@ -362,33 +366,6 @@ void BQ76920::debugLogging() {
     logCodeU16(LOG_BQ_MIN_V, minVoltage);
 }
 
-// properCellPopulation will check the cells for the initial boot of the battery.
-// It will check:
-// 1. All cells that should be populated are populated.
-// 2. All cells that should not be populated are not populated.
-// 3. TODO: Check that the cells have a similar voltage.
-bool BQ76920::properCellPopulation() {
-    if (!getCellVoltages()) {
-        return false;
-    }
-
-    for (int i = 0; i < 5; i++) {
-        logCodeU16(LOG_BQ_CELL_MV, cellMilliVoltages[i]);
-        if (cellShouldBePopulated(i)) {
-            if (cellMilliVoltages[i] < 2300) {
-                logCode(LOG_BQ_CELL_MISSING);
-                return false;
-            }
-        } else {
-            if (cellMilliVoltages[i] > 20) {
-                logCode(LOG_BQ_CELL_EXTRA);
-                return false;
-            }
-        }
-    }
-    return true;
-}
-
 void BQ76920::triggerCC() {
     setBit(BQ76920_REG05_SYS_CTRL2, 5, true); // CC_ONESHOT: trigger a single 250ms CC measurement
 }
@@ -508,8 +485,11 @@ void BQ76920::writeProtectionRegisters() {
 }
 
 BQ76920_OCD_SCD_STATE BQ76920::getOCDSCDState() {
-    uint8_t sysStat;
-    readReg(BQ76920_REG00_SYS_STAT, &sysStat);
+    // Report healthy if the BQ76920 can't be read, rather than acting on whatever was left in sysStat.
+    uint8_t sysStat = 0;
+    if (!readReg(BQ76920_REG00_SYS_STAT, &sysStat)) {
+        return BQ76920_OCD_SCD_STATE::HEALTHY;
+    }
     if (sysStat & BQ76920_SYS_STAT_SCD) {
         return BQ76920_OCD_SCD_STATE::SHORT_CIRCUIT;
     }
@@ -522,8 +502,10 @@ BQ76920_OCD_SCD_STATE BQ76920::getOCDSCDState() {
 // isLoadPresent checks the LOAD_PRESENT bit in SYS_CTRL1.
 // This is only valid when CHG_ON = 0 (charging disabled).
 bool BQ76920::isLoadPresent() {
-    uint8_t sysCtrl1;
-    readReg(BQ76920_REG04_SYS_CTRL1, &sysCtrl1);
+    uint8_t sysCtrl1 = 0;
+    if (!readReg(BQ76920_REG04_SYS_CTRL1, &sysCtrl1)) {
+        return false;
+    }
     return (sysCtrl1 & (1 << 7)) != 0;
 }
 

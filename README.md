@@ -32,6 +32,10 @@ enable_uart=1
 - Plug in the programmer and run `pymcuprog -d attiny1616 -t uart -u /dev/serial0 ping` to ensure you can connect to the device.
 - Run `pymcuprog -d attiny1616 -t uart -u /dev/serial0 erase` Before programming it should get erased.
 - Run `pymcuprog -d attiny1616 -t uart -u /dev/serial0 write -f <firmware-file>`
+- Run `pymcuprog -d attiny1616 -t uart -u /dev/serial0 write -m fuses -o 0 -l 0x09 0x46 --verify` to set the fuses. Fuses aren't in the firmware file and erase doesn't change them; the chip ships with both of these off.
+  - WDTCFG `0x09`: watchdog on from reset (2 s, the same period the firmware uses), so a hang before `setup()` still resets the chip.
+  - BODCFG `0x46`: brown-out detector at 2.6 V (enabled while running, sampled while asleep), so the ATtiny is held in reset instead of locking up when its supply drops slowly and recovers.
+  - Check with `pymcuprog -d attiny1616 -t uart -u /dev/serial0 read -m fuses`: the first two bytes should be `09 46`.
 
 ## TODO
 
